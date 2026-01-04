@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <title>Hassane — Portfolio</title>
+  <meta name="description" content="Modern portfolio (MA/FR/EN) + Projects from DB + Contact form." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #070a12;
+      --bg2:#0b1020;
+      --text: #eaf0ff;
+      --muted: rgba(234,240,255,.72);
+      --muted2: rgba(234,240,255,.55);
+      --border2: rgba(255,255,255,.08);
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+      --max: 1100px;
+      --vio: rgba(124,92,255,.95);
+      --green: rgba(34,197,94,.92);
+      --orange: rgba(255,176,32,.92);
+    }
+
+    *{ box-sizing:border-box; }
+    html{ scroll-behavior:smooth; }
+    body{
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(900px 700px at 50% -10%, rgba(124,92,255,.20), transparent 55%),
+                  radial-gradient(800px 600px at 90% 110%, rgba(34,197,94,.14), transparent 55%),
+                  radial-gradient(900px 700px at 10% 110%, rgba(255,176,32,.12), transparent 60%),
+                  linear-gradient(180deg, var(--bg), var(--bg2));
+      color: var(--text);
+      overflow-x:hidden;
+    }
+
+    /* Star canvas */
+    #stars{ position: fixed; inset: 0; width:100%; height:100%; z-index:-2; opacity:.75; }
+
+    /* Blobs */
+    .blob{
+      position:fixed; width:520px;height:520px; filter: blur(70px); opacity:.18; z-index:-3;
+      border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, rgba(124,92,255,.9), transparent 60%),
+                  radial-gradient(circle at 70% 60%, rgba(34,197,94,.8), transparent 62%);
+      left:50%; top:-180px; transform:translateX(-50%);
+      animation: floaty 10s ease-in-out infinite;
+    }
+    .blob.b2{
+      width:480px;height:480px; left:auto; right:-220px; top:auto; bottom:-220px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,176,32,.95), transparent 60%),
+                  radial-gradient(circle at 70% 60%, rgba(124,92,255,.8), transparent 62%);
+      animation-duration: 12s;
+    }
+    @keyframes floaty{ 0%,100%{ transform:translateX(-50%) translateY(0); } 50%{ transform:translateX(-50%) translateY(20px); } }
+
+    a{ color:inherit; text-decoration:none; }
+    .wrap{ max-width: var(--max); margin:0 auto; padding: 0 18px; }
+
+    /* Header */
+    header{
+      position: sticky; top:0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(7,10,18,.55);
+      border-bottom: 1px solid var(--border2);
+    }
+    .nav{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 12px 0; }
+    .brand{ display:flex;align-items:center;gap:12px; min-width: 210px; }
+    .logo{
+      width:40px;height:40px;border-radius: 16px;
+      border:1px solid var(--border2);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+      display:grid;place-items:center; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:before{
+      content:"";
+      position:absolute; inset:-60px;
+      background: conic-gradient(from 180deg, rgba(124,92,255,.0), rgba(124,92,255,.35), rgba(34,197,94,.25), rgba(255,176,32,.2), rgba(124,92,255,.0));
+      animation: spin 6s linear infinite;
+      opacity:.65;
+    }
+    .logo span{ position:relative; z-index:1; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .brand .t1{ font-weight:700; font-size: 14px; line-height:1.1; }
+    .brand .t2{ font-size: 12px; color: var(--muted2); line-height:1.2; }
+
+    .navlinks{
+      display:none;
+      gap: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      align-items:center;
+    }
+    .navlinks a{
+      position:relative;
+      padding: 8px 2px;
+      transition:.2s ease;
+    }
+    .navlinks a:after{
+      content:"";
+      position:absolute;
+      left:0; right:0; bottom:4px;
+      height:2px;
+      border-radius:999px;
+      background: linear-gradient(90deg, rgba(124,92,255,.75), rgba(34,197,94,.6));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: .25s ease;
+      opacity:.9;
+    }
+    .navlinks a:hover{ color: var(--text); }
+    .navlinks a:hover:after{ transform: scaleX(1); }
+
+    .actions{ display:flex;align-items:center;gap:10px; }
+
+    .lang{
+      display:flex; background: rgba(255,255,255,.05);
+      border:1px solid var(--border2);
+      border-radius: 999px; padding: 4px; gap:4px;
+    }
+    .lang button{
+      border:0; background: transparent; color: var(--muted);
+      padding: 7px 10px; border-radius: 999px; font-size: 12px;
+      cursor:pointer; transition: .2s ease;
+    }
+    .lang button.active{
+      background: rgba(255,255,255,.12); color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.10);
+    }
+
+    .pill{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 12px; border-radius: 999px;
+      border:1px solid var(--border2);
+      background: rgba(255,255,255,.05);
+      font-size: 12px; color: var(--muted);
+      white-space: nowrap;
+    }
+    .dot{
+      width:8px;height:8px;border-radius:999px;
+      background: rgba(34,197,94,.95);
+      box-shadow: 0 0 0 5px rgba(34,197,94,.15);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform: scale(1); box-shadow: 0 0 0 5px rgba(34,197,94,.15); }
+      50%{ transform: scale(1.06); box-shadow: 0 0 0 9px rgba(34,197,94,.10); }
+    }
+
+    section{ padding: 42px 0; }
+
+    /* Reveal animation */
+    .reveal{
+      opacity:0;
+      transform: translateY(12px);
+      transition: .6s ease;
+    }
+    .reveal.show{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    /* Layout */
+    .hero{ padding-top: 26px; display:grid; gap:18px; grid-template-columns: 1fr; align-items: center; }
+    .grid2{ display:grid; gap:16px; grid-template-columns: 1fr; }
+
+    .card{
+      border:1px solid var(--border2);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background: radial-gradient(600px 240px at 10% 10%, rgba(124,92,255,.12), transparent 60%),
+                  radial-gradient(520px 240px at 90% 30%, rgba(34,197,94,.10), transparent 65%);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .card > *{ position:relative; z-index:1; }
+    .card.pad{ padding: 18px; }
+
+    h1{ margin:0; font-size: clamp(30px, 5vw, 48px); line-height: 1.05; letter-spacing: -0.03em; }
+    .sub{ margin: 10px 0 0; color: var(--muted); font-size: 15px; line-height:1.6; }
+    .tagline{ margin-top: 10px; color: var(--muted2); font-size: 13px; }
+
+    .cta{ display:flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center; gap:10px;
+      padding: 11px 14px; border-radius: 16px;
+      border: 1px solid var(--border2);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      font-size: 13px; font-weight: 600;
+      cursor:pointer; transition: .2s ease; user-select:none;
+      position:relative;
+      overflow:hidden;
+    }
+    .btn:before{
+      content:"";
+      position:absolute;
+      inset:-60px;
+      background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,.12), transparent 65%);
+      transform: translateX(-30%);
+      opacity:0;
+    }
+    .btn:hover:before{
+      opacity:1;
+      animation: shine .8s ease;
+    }
+    @keyframes shine{
+      from{ transform: translateX(-60%); }
+      to{ transform: translateX(60%); }
+    }
+    .btn:hover{ background: rgba(255,255,255,.10); transform: translateY(-1px); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.55));
+      border-color: rgba(124,92,255,.55);
+      box-shadow: 0 18px 40px rgba(124,92,255,.20);
+    }
+    .btn.success{
+      background: linear-gradient(135deg, rgba(34,197,94,.92), rgba(34,197,94,.55));
+      border-color: rgba(34,197,94,.55);
+      box-shadow: 0 18px 40px rgba(34,197,94,.18);
+    }
+    .btn.ghost{ background: transparent; }
+
+    .split{ display:flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px; border-radius: 999px;
+      border:1px solid var(--border2);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      font-size: 12px;
+      transition:.2s ease;
+    }
+    .chip:hover{ background: rgba(255,255,255,.07); transform: translateY(-1px); color: var(--text); }
+
+    .profile{ display:flex; gap:16px; align-items:center; }
+    .avatar{
+      width: 92px; height: 92px; border-radius: 24px;
+      border: 1px solid var(--border2);
+      overflow:hidden; flex:0 0 auto;
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 16px 50px rgba(0,0,0,.35);
+      position:relative;
+    }
+    .avatar:after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background: radial-gradient(200px 120px at 50% 0%, rgba(124,92,255,.18), transparent 60%);
+      pointer-events:none;
+    }
+    .avatar img{ width:100%; height:100%; object-fit: cover; display:block; }
+
+    .meta .name{ font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .meta .role{ color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .meta .small{ color: var(--muted2); font-size: 12px; margin-top: 6px; }
+
+    .stats{ display:grid; grid-template-columns: repeat(3, 1fr); gap:10px; margin-top: 14px; }
+    .stat{
+      padding: 12px;
+      border-radius: 18px;
+      border:1px solid var(--border2);
+      background: rgba(255,255,255,.04);
+      transition: .2s ease;
+    }
+    .stat:hover{ transform: translateY(-2px); background: rgba(255,255,255,.06); }
+    .stat b{ display:block; font-size: 13px; }
+    .stat span{ color: var(--muted2); font-size: 12px; }
+
+    .section-title{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom: 14px; }
+    .section-title h2{ margin:0; font-size: 20px; letter-spacing: -0.02em; }
+    .section-title p{ margin:0; font-size: 12px; color: var(--muted2); }
+
+    .cards3{ display:grid; gap: 12px; grid-template-columns: 1fr; }
+
+    /* Skills with icons */
+    .skillRow{ display:flex; align-items:center; gap:10px; }
+    .ico{
+      width:18px; height:18px;
+      display:inline-block;
+      opacity:.95;
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,.35));
+      flex:0 0 auto;
+    }
+
+    .list{
+      margin: 10px 0 0; padding:0; list-style: none;
+      display:grid; gap: 10px; color: var(--muted); font-size: 13px;
+    }
+    .list li{ display:flex; align-items:center; gap:10px; }
+    .bullet{ width:7px;height:7px;border-radius:999px; background: rgba(34,197,94,.9); box-shadow: 0 0 0 5px rgba(34,197,94,.13); }
+
+    .projects{ display:grid; gap: 12px; grid-template-columns: 1fr; }
+    .project{
+      overflow:hidden; border-radius: var(--radius);
+      border:1px solid var(--border2);
+      background: rgba(255,255,255,.05);
+      transition: .2s ease;
+      position:relative;
+    }
+    .project:before{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(600px 240px at 0% 0%, rgba(124,92,255,.10), transparent 60%),
+                  radial-gradient(600px 240px at 100% 60%, rgba(34,197,94,.08), transparent 65%);
+      opacity:.75;
+      pointer-events:none;
+    }
+    .project > *{ position:relative; z-index:1; }
+    .project:hover{ transform: translateY(-2px); background: rgba(255,255,255,.07); }
+    .cover{
+      height: 160px;
+      background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(34,197,94,.16));
+      border-bottom: 1px solid var(--border2);
+      position:relative;
+    }
+    .cover img{ width:100%; height:100%; object-fit: cover; display:block; opacity: .95; }
+    .pbody{ padding: 14px; }
+    .ptitle{ font-weight: 700; letter-spacing:-0.01em; }
+    .pdesc{ margin:8px 0 0; color: var(--muted); font-size: 13px; line-height:1.6; }
+    .tags{ display:flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tag{ font-size: 11px; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--border2); background: rgba(255,255,255,.04); color: var(--muted); }
+    .plink{ display:flex; gap: 8px; margin-top: 12px; }
+    .plink a{
+      font-size: 12px; padding: 8px 10px; border-radius: 14px;
+      border: 1px solid var(--border2);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      transition:.2s ease;
+    }
+    .plink a:hover{ background: rgba(255,255,255,.10); transform: translateY(-1px); }
+
+    form{ display:grid; gap: 10px; margin-top: 12px; }
+    input, textarea{
+      width:100%; padding: 12px 12px; border-radius: 16px;
+      border: 1px solid var(--border2);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      outline:none; font-size: 13px;
+    }
+    input:focus, textarea:focus{
+      border-color: rgba(124,92,255,.45);
+      box-shadow: 0 0 0 4px rgba(124,92,255,.14);
+    }
+    textarea{ resize: vertical; min-height: 110px; }
+
+    .hint{ margin: 0; font-size: 12px; color: var(--muted2); }
+    footer{
+      padding: 26px 0 38px;
+      color: var(--muted2);
+      font-size: 12px;
+      border-top: 1px solid var(--border2);
+      margin-top: 10px;
+    }
+    .muted2{ color: var(--muted2); }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .spacer{ height: 8px; }
+
+    /* Floating social buttons */
+    .fab{
+      position:fixed;
+      right: 18px;
+      bottom: 18px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      z-index: 80;
+    }
+    .fabBtn{
+      width:54px; height:54px;
+      border-radius: 18px;
+      border:1px solid var(--border2);
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(10px);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+      transition: .18s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .fabBtn:hover{ transform: translateY(-2px); background: rgba(255,255,255,.10); }
+    .fabBtn:active{ transform: translateY(0px) scale(.98); }
+    .fabBtn .tip{
+      position:absolute;
+      right: 62px;
+      white-space:nowrap;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border:1px solid var(--border2);
+      background: rgba(10,14,26,.85);
+      color: var(--text);
+      font-size: 12px;
+      opacity:0;
+      transform: translateY(4px);
+      transition:.18s ease;
+      pointer-events:none;
+    }
+    .fabBtn:hover .tip{
+      opacity:1;
+      transform: translateY(0);
+    }
+
+    /* Modal */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index: 100;
+      padding: 18px;
+    }
+    .overlay.show{ display:flex; }
+    .modal{
+      width: min(520px, 100%);
+      border-radius: 22px;
+      border:1px solid var(--border2);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      box-shadow: 0 30px 90px rgba(0,0,0,.55);
+      overflow:hidden;
+      transform: translateY(10px) scale(.98);
+      opacity:0;
+      transition:.25s ease;
+      position:relative;
+    }
+    .overlay.show .modal{
+      transform: translateY(0) scale(1);
+      opacity:1;
+    }
+    .mHead{
+      padding: 14px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-bottom: 1px solid var(--border2);
+      background: rgba(0,0,0,.18);
+    }
+    .mTitle{ display:flex; align-items:center; gap:10px; font-weight:700; }
+    .mBody{ padding: 16px; }
+    .mRow{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      padding: 12px;
+      border:1px solid var(--border2);
+      border-radius: 18px;
+      background: rgba(0,0,0,.18);
+    }
+    .mText{ color: var(--muted); font-size: 13px; line-height:1.6; margin: 10px 0 0; }
+    .xBtn{
+      width:38px;height:38px;
+      border-radius: 14px;
+      border:1px solid var(--border2);
+      background: rgba(255,255,255,.06);
+      cursor:pointer;
+      display:grid; place-items:center;
+      transition:.18s ease;
+    }
+    .xBtn:hover{ background: rgba(255,255,255,.10); transform: translateY(-1px); }
+
+    /* Toast */
+    .toast{
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(10px);
+      opacity:0;
+      pointer-events:none;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border:1px solid var(--border2);
+      background: rgba(10,14,26,.85);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 12px;
+      z-index: 110;
+      transition: .25s ease;
+      box-shadow: 0 18px 60px rgba(0,0,0,.45);
+    }
+    .toast.show{
+      opacity:1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 820px){
+      .navlinks{ display:flex; }
+      .hero{ grid-template-columns: 1.1fr .9fr; gap: 18px; }
+      .grid2{ grid-template-columns: 1fr 1fr; }
+      .cards3{ grid-template-columns: repeat(3, 1fr); }
+      .projects{ grid-template-columns: 1fr 1fr; }
+      .avatar{ width: 108px; height: 108px; }
+      .fab{ right: 22px; bottom: 22px; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="blob" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo"><span>✦</span></div>
+        <div>
+          <div class="t1" id="brandName">Hassane</div>
+          <div class="t2" id="brandSub">Modern Portfolio</div>
+        </div>
+      </div>
+
+      <nav class="navlinks" aria-label="Navigation">
+        <a href="#about" id="navAbout">About</a>
+        <a href="#skills" id="navSkills">Skills</a>
+        <a href="#projects" id="navProjects">Projects</a>
+        <a href="#contact" id="navContact">Contact</a>
+      </nav>
+
+      <div class="actions">
+        <div class="pill" title="Status">
+          <span class="dot"></span>
+          <span id="statusPill">Available</span>
+        </div>
+
+        <div class="lang" role="tablist" aria-label="Language">
+          <button id="btnEN" data-lang="en" type="button">EN</button>
+          <button id="btnMA" class="active" data-lang="ma" type="button">MA</button>
+          <button id="btnFR" data-lang="fr" type="button">FR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="reveal">
+        <h1 id="heroTitle">سلام، أنا <span style="color:rgba(124,92,255,.95)">Hassane</span></h1>
+        <p class="sub" id="heroRole">Web Developer / Full-Stack</p>
+        <p class="tagline" id="heroTag">Portfolio مودرن + DB + Mix لغات (MA/FR/EN)</p>
+
+        <div class="cta">
+          <a class="btn primary" href="#projects" id="btnViewProjects">شوف المشاريع</a>
+          <a class="btn ghost" href="#contact" id="btnContactMe">تواصل معايا</a>
+          <a class="btn success" id="btnWhatsApp" href="https://wa.me/212617123864" target="_blank" rel="noreferrer">
+            <!-- WA icon -->
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M20.52 3.48A11.87 11.87 0 0 0 12.02 0C5.39 0 .02 5.37 0 12c0 2.11.55 4.17 1.6 5.99L.02 24l6.18-1.62A11.97 11.97 0 0 0 12.02 24C18.64 24 24 18.63 24 12c0-3.2-1.25-6.21-3.5-8.52ZM12.02 22.02c-1.92 0-3.8-.52-5.45-1.5l-.39-.23-3.67.96.98-3.57-.25-.41A9.96 9.96 0 0 1 2.02 12c.02-5.52 4.5-10 10.02-10 2.67 0 5.17 1.04 7.06 2.94A9.9 9.9 0 0 1 22 12c0 5.52-4.48 10.02-9.98 10.02Zm5.79-7.44c-.32-.16-1.9-.94-2.2-1.04-.3-.11-.52-.16-.74.16-.21.32-.85 1.04-1.04 1.25-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.6-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.74-1.78-1.02-2.43-.27-.65-.54-.56-.74-.57h-.63c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.69 0 1.59 1.15 3.13 1.31 3.35.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.77 2.17-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.62-.37Z"/>
+            </svg>
+            WhatsApp
+          </a>
+        </div>
+
+        <div class="split">
+          <a class="chip" href="https://instagram.com/j.nvvaro" target="_blank" rel="noreferrer">
+            📷 Instagram: <b>@j.nvvaro</b>
+          </a>
+         
+        </div>
+      </div>
+
+      <div class="card pad reveal">
+        <div class="profile">
+          <div class="avatar">
+            <picture>
+              <source srcset="photo2.jpeg" type="image/webp">
+              <img src="photo2.jpeg" alt="Profile photo" />
+            </picture>
+          </div>
+          <div class="meta">
+            <div class="name" id="cardName">Hassane</div>
+            <div class="role" id="cardRole">Web Developer • MERN</div>
+            <div class="small" id="cardSmall">Design moderne • Responsive • API + MongoDB</div>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><b id="s1Top">Fast</b><span id="s1Bot">UI / UX</span></div>
+          <div class="stat"><b id="s2Top">Secure</b><span id="s2Bot">API</span></div>
+          <div class="stat"><b id="s3Top">Modern</b><span id="s3Bot">Stack</span></div>
+        </div>
+
+        <div class="spacer"></div>
+        <p class="hint" id="apiHint">API projects: <span class="muted2" id="apiBaseText"></span></p>
+      </div>
+    </section>
+
+    <section id="about" class="reveal">
+      <div class="section-title">
+        <h2 id="aboutTitle">شكون أنا</h2>
+        <p id="aboutRight">Short intro</p>
+      </div>
+
+      <div class="card pad">
+        <p class="sub" id="aboutText" style="margin:0">
+          كنبني مواقع مودرن وسريعين، وكنخدم بـ React/Node/MongoDB. الهدف ديالي هو نخرج منتوج نظيف، ساهل، واحترافي.
+        </p>
+        <div class="split" style="margin-top:14px">
+          <span class="chip">⚡ React</span>
+          <span class="chip">🧠 Node/Express</span>
+          <span class="chip">🗄️ MongoDB Atlas</span>
+          <span class="chip">🎨 Modern UI</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="reveal">
+      <div class="section-title">
+        <h2 id="skillsTitle">Skills</h2>
+        <p id="skillsRight">Tools & stack</p>
+      </div>
+
+      <div class="cards3">
+        <div class="card pad">
+          <b>Frontend</b>
+          <ul class="list">
+            <li class="skillRow">
+              <!-- HTML -->
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#E34F26" d="M3 2l1.7 19.2L12 22l7.3-.8L21 2H3z"/>
+                <path fill="#EF652A" d="M12 3.7V20.3l5.9-.6L19.2 3.7H12z"/>
+                <path fill="#fff" d="M7.2 6.1h9.6l-.2 2.1H9.3l.2 2.1h7l-.6 6.1-3.9 1.1-3.9-1.1-.3-3h2l.2 1.5 2 .6 2-.6.2-2.3H7.7l-.5-5.5z"/>
+              </svg>
+              <span>HTML</span>
+            </li>
+
+            <li class="skillRow">
+              <!-- CSS -->
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#1572B6" d="M3 2l1.7 19.2L12 22l7.3-.8L21 2H3z"/>
+                <path fill="#33A9DC" d="M12 3.7V20.3l5.9-.6L19.2 3.7H12z"/>
+                <path fill="#fff" d="M7.2 6.1h9.6l-.2 2.1H9.3l.2 2.1h7.3l-.5 6.1-4.3 1.2-4.3-1.2-.3-3h2.1l.2 1.5 2.3.6 2.3-.6.2-2.3H7.7l-.5-5.5z"/>
+              </svg>
+              <span>CSS</span>
+            </li>
+
+            <li class="skillRow">
+              <!-- JS -->
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#F7DF1E" d="M2 2h20v20H2z"/>
+                <path fill="#111" d="M13.7 18.6c.4.7.9 1.2 1.9 1.2.8 0 1.3-.4 1.3-1 0-.7-.6-1-1.6-1.5l-.6-.3c-1.7-.7-2.8-1.6-2.8-3.5 0-1.8 1.4-3.1 3.5-3.1 1.5 0 2.6.5 3.3 1.9l-1.8 1.1c-.4-.7-.8-1-1.5-1-.7 0-1.1.4-1.1 1 0 .7.4 1 1.4 1.5l.6.3c2 .9 3.1 1.7 3.1 3.7 0 2.1-1.7 3.3-4 3.3-2.2 0-3.6-1-4.3-2.4l2-.7zM6.9 18.8c.4.7.8 1.2 1.6 1.2.8 0 1.3-.3 1.3-1.5V10h2.4v8.8c0 2.7-1.6 3.9-3.9 3.9-2.1 0-3.3-1.1-3.9-2.4l2.5-1.5z"/>
+              </svg>
+              <span>JavaScript</span>
+            </li>
+
+            <li><span class="bullet"></span> Responsive UI</li>
+            <li><span class="bullet"></span> Animations / Micro-interactions</li>
+          </ul>
+        </div>
+
+        <div class="card pad">
+          <b>Backend</b>
+          <ul class="list">
+            <li class="skillRow">
+              <!-- Node -->
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#3C873A" d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/>
+                <path fill="#fff" d="M12 6.4c-1.8 0-3.2 1-3.2 2.8v5.6c0 1.8 1.4 2.8 3.2 2.8s3.2-1 3.2-2.8V9.2c0-1.8-1.4-2.8-3.2-2.8zm0 1.8c.8 0 1.3.4 1.3 1v5.6c0 .6-.5 1-1.3 1s-1.3-.4-1.3-1V9.2c0-.6.5-1 1.3-1z"/>
+              </svg>
+              <span>Node.js</span>
+            </li>
+            <li><span class="bullet"></span> Express / REST API</li>
+            <li><span class="bullet"></span> Validation + Security basics</li>
+            <li><span class="bullet"></span> Deployment basics</li>
+          </ul>
+        </div>
+
+        <div class="card pad">
+          <b>Database</b>
+          <ul class="list">
+            <li class="skillRow">
+              <!-- Mongo -->
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#10AA50" d="M12 1.8c1.8 1.8 6.3 6.3 6.3 12.2 0 4.3-2.4 7.3-5.3 8.7l-.4-2.7c1.9-1.2 3.2-3.4 3.2-6.3 0-3.9-2.1-7.1-3.8-9.3-.2-.2-.5-.2-.7 0C9.6 6.5 7.5 9.7 7.5 13.6c0 2.9 1.3 5.1 3.2 6.3l-.4 2.7C7.4 21.3 5 18.3 5 14c0-5.9 4.5-10.4 6.3-12.2.2-.2.5-.2.7 0Z"/>
+              </svg>
+              <span>MongoDB Atlas</span>
+            </li>
+            <li><span class="bullet"></span> Mongoose</li>
+            <li><span class="bullet"></span> CRUD</li>
+            <li><span class="bullet"></span> Projects + Messages</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="reveal">
+      <div class="section-title">
+        <h2 id="projectsTitle">Projects</h2>
+        <p id="projectsRight">Loaded from DB (if API is running)</p>
+      </div>
+
+      <div class="projects" id="projectsGrid"></div>
+
+      <p class="hint" id="projectsHint" style="margin-top:12px"></p>
+    </section>
+
+    <section id="contact" class="reveal">
+      <div class="section-title">
+        <h2 id="contactTitle">Contact</h2>
+        <p id="contactRight">Send message (DB)</p>
+      </div>
+
+      <div class="grid2">
+        <div class="card pad">
+          <b id="contactCardTitle">Direct</b>
+          <p class="sub" id="contactCardText">تقدر تبعث ليا فـ Instagram ولا WhatsApp، ولا استعمل الفورم.</p>
+          <div class="split">
+            <button class="btn" type="button" id="openIG">Instagram</button>
+            <button class="btn success" type="button" id="openWA">WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="card pad">
+          <b id="formTitle">Form</b>
+          <form id="contactForm">
+            <input id="cName" required placeholder="Name " />
+            <input id="cEmail" type="email" placeholder="Email (optional)" />
+            <textarea id="cMsg" required placeholder="Message "></textarea>
+            <button class="btn primary" type="submit" id="sendBtn">Send</button>
+            <p class="hint" id="formStatus"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <footer class="wrap">
+      <div class="row" style="justify-content:space-between">
+        <span id="footerText">Made with ❤️ — Modern Portfolio</span>
+        <span class="muted2">© <span id="year"></span> <span id="footerName">Hassane</span></span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Floating Social -->
+  <div class="fab" aria-label="Social links">
+    <button class="fabBtn" id="fabIG" type="button" aria-label="Instagram">
+      <span class="tip">Instagram</span>
+      <!-- Instagram icon -->
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 4.5A5.5 5.5 0 1 1 6.5 14 5.5 5.5 0 0 1 12 8.5zm0 2A3.5 3.5 0 1 0 15.5 14 3.5 3.5 0 0 0 12 10.5zM18 6.8a1.2 1.2 0 1 1-1.2 1.2A1.2 1.2 0 0 1 18 6.8z"/>
+      </svg>
+    </button>
+
+    <button class="fabBtn" id="fabWA" type="button" aria-label="WhatsApp">
+      <span class="tip">WhatsApp</span>
+      <!-- WhatsApp icon -->
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M20.52 3.48A11.87 11.87 0 0 0 12.02 0C5.39 0 .02 5.37 0 12c0 2.11.55 4.17 1.6 5.99L.02 24l6.18-1.62A11.97 11.97 0 0 0 12.02 24C18.64 24 24 18.63 24 12c0-3.2-1.25-6.21-3.5-8.52ZM12.02 22.02c-1.92 0-3.8-.52-5.45-1.5l-.39-.23-3.67.96.98-3.57-.25-.41A9.96 9.96 0 0 1 2.02 12c.02-5.52 4.5-10 10.02-10 2.67 0 5.17 1.04 7.06 2.94A9.9 9.9 0 0 1 22 12c0 5.52-4.48 10.02-9.98 10.02Zm5.79-7.44c-.32-.16-1.9-.94-2.2-1.04-.3-.11-.52-.16-.74.16-.21.32-.85 1.04-1.04 1.25-.19.21-.38.24-.7.08-.32-.16-1.35-.5-2.57-1.6-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.38.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.74-1.78-1.02-2.43-.27-.65-.54-.56-.74-.57h-.63c-.21 0-.56.08-.85.4-.29.32-1.12 1.1-1.12 2.69 0 1.59 1.15 3.13 1.31 3.35.16.21 2.26 3.45 5.48 4.84.77.33 1.37.53 1.84.68.77.24 1.47.21 2.02.13.62-.09 1.9-.77 2.17-1.51.27-.74.27-1.38.19-1.51-.08-.13-.29-.21-.62-.37Z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Popup Modal -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mHeading">
+      <div class="mHead">
+        <div class="mTitle" id="mHeading">
+          <span id="mIcon"></span>
+          <span id="mLabel">Social</span>
+        </div>
+        <button class="xBtn" id="closeModal" type="button" aria-label="Close">
+          ✕
+        </button>
+      </div>
+      <div class="mBody">
+        <div class="mRow">
+          <div>
+            <div style="font-weight:700" id="mPrimary">—</div>
+            <div class="muted2" style="font-size:12px" id="mSecondary">—</div>
+          </div>
+          <div class="row">
+            <button class="btn" type="button" id="copyBtn">Copy</button>
+            <a class="btn primary" id="openBtn" href="#" target="_blank" rel="noreferrer">Open</a>
+          </div>
+        </div>
+        <p class="mText" id="mText">—</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied ✅</div>
+
+  <script>
+    // ====== CONFIG ======
+    const API_BASE = "http://localhost:5000";
+    const NAME = "Hassane";
+    const IG_HANDLE = "@j.nvvaro";
+    const IG_URL = "https://instagram.com/j.nvvaro";
+    const WA_PHONE = "+212 617123864";
+    const WA_URL = "https://wa.me/212617123864";
+
+    document.getElementById("apiBaseText").textContent = API_BASE + "/api/projects";
+
+    // ====== I18N ======
+    const TEXT = {
+      ma: { brandSub:"Portfolio مودرن", statusPill:"متاح", navAbout:"عليا", navSkills:"Skills", navProjects:"Projects", navContact:"تواصل",
+        heroTitle:"سلام، أنا ", heroRole:"Web Developer / Full-Stack", heroTag:"Portfolio مودرن + DB + Mix لغات (MA/FR/EN)",
+        btnViewProjects:"شوف المشاريع", btnContactMe:"تواصل معايا", cardRole:"Web Developer • MERN", cardSmall:"Design moderne • Responsive • API + MongoDB",
+        s1Top:"Fast",s1Bot:"UI / UX", s2Top:"Secure",s2Bot:"API", s3Top:"Modern",s3Bot:"Stack",
+        aboutTitle:"شكون أنا",aboutRight:"Intro", aboutText:"كنبني مواقع مودرن وسريعين، وكنخدم بـ React/Node/MongoDB. الهدف ديالي هو نخرج منتوج نظيف، ساهل، واحترافي.",
+        skillsTitle:"Skills",skillsRight:"Tools & stack", projectsTitle:"Projects",projectsRight:"كيجيبوهم من DB إلا كان API خدام",
+        projectsHint:"إذا ما بان والو، شغّل السيرفر ولا غادي يبان fallback.",
+        contactTitle:"Contact",contactRight:"Message كيتسجل فالـ DB", contactCardTitle:"Direct",contactCardText:"تقدر تبعث ليا فـ Instagram ولا WhatsApp، ولا استعمل الفورم.",
+        formTitle:"Form", sendBtn:"سيفط", footerText:"Made with ❤️ — Modern Portfolio",
+        loading:"كنحمّل المشاريع...", empty:"مازال ما كايناش مشاريع. زيدهم من DB.", apiErr:"API error. شغّل backend ولا غيّر API_BASE.",
+        sending:"كنصيفط...", sent:"تسيفطات ✅", err:"وقع مشكل ❌",
+        modalIGText:"تقدر تسيفط ليا DM فـ Instagram.",
+        modalWAText:"تقدر تراسلني فـ WhatsApp مباشرة."
+      },
+      fr: { brandSub:"Portfolio moderne", statusPill:"Disponible", navAbout:"À propos", navSkills:"Compétences", navProjects:"Projets", navContact:"Contact",
+        heroTitle:"Salut, je suis ", heroRole:"Développeur Web / Full-Stack", heroTag:"Portfolio moderne + DB + mix langues (MA/FR/EN)",
+        btnViewProjects:"Voir les projets", btnContactMe:"Me contacter", cardRole:"Développeur Web • MERN", cardSmall:"Design moderne • Responsive • API + MongoDB",
+        s1Top:"Rapide",s1Bot:"UI / UX", s2Top:"Sécurisé",s2Bot:"API", s3Top:"Moderne",s3Bot:"Stack",
+        aboutTitle:"À propos",aboutRight:"Intro", aboutText:"Je crée des sites modernes et rapides avec React/Node/MongoDB. Objectif: un produit propre, simple et pro.",
+        skillsTitle:"Compétences",skillsRight:"Outils & stack", projectsTitle:"Projets",projectsRight:"Chargés depuis la DB si l’API est active",
+        projectsHint:"Si rien n’apparaît, démarre le backend ou change API_BASE.",
+        contactTitle:"Contact",contactRight:"Message enregistré en DB", contactCardTitle:"Direct",contactCardText:"Tu peux m’écrire sur Instagram ou WhatsApp, ou utiliser le formulaire.",
+        formTitle:"Formulaire", sendBtn:"Envoyer", footerText:"Made with ❤️ — Portfolio moderne",
+        loading:"Chargement des projets...", empty:"Aucun projet pour l’instant. Ajoute-en via la DB.", apiErr:"Erreur API. Démarre le backend ou change API_BASE.",
+        sending:"Envoi...", sent:"Envoyé ✅", err:"Erreur ❌",
+        modalIGText:"Tu peux m’envoyer un DM sur Instagram.",
+        modalWAText:"Tu peux m’écrire directement sur WhatsApp."
+      },
+      en: { brandSub:"Modern Portfolio", statusPill:"Available", navAbout:"About", navSkills:"Skills", navProjects:"Projects", navContact:"Contact",
+        heroTitle:"Hi, I’m ", heroRole:"Web Developer / Full-Stack", heroTag:"Modern portfolio + DB + mixed languages (MA/FR/EN)",
+        btnViewProjects:"View projects", btnContactMe:"Contact me", cardRole:"Web Developer • MERN", cardSmall:"Modern design • Responsive • API + MongoDB",
+        s1Top:"Fast",s1Bot:"UI / UX", s2Top:"Secure",s2Bot:"API", s3Top:"Modern",s3Bot:"Stack",
+        aboutTitle:"About",aboutRight:"Intro", aboutText:"I build modern, fast websites using React/Node/MongoDB. Goal: clean, simple, professional work.",
+        skillsTitle:"Skills",skillsRight:"Tools & stack", projectsTitle:"Projects",projectsRight:"Loaded from DB if API is running",
+        projectsHint:"If nothing shows, start backend or change API_BASE.",
+        contactTitle:"Contact",contactRight:"Message saved in DB", contactCardTitle:"Direct",contactCardText:"You can DM on Instagram or WhatsApp, or use the form.",
+        formTitle:"Form", sendBtn:"Send", footerText:"Made with ❤️ — Modern portfolio",
+        loading:"Loading projects...", empty:"No projects yet. Add some to DB.", apiErr:"API error. Start backend or change API_BASE.",
+        sending:"Sending...", sent:"Sent ✅", err:"Error ❌",
+        modalIGText:"You can DM me on Instagram.",
+        modalWAText:"You can message me directly on WhatsApp."
+      }
+    };
+
+    let LANG = localStorage.getItem("lang") || "ma";
+
+    // ====== DOM ======
+    const $ = (id)=>document.getElementById(id);
+
+    // Footer & names
+    $("brandName").textContent = NAME;
+    $("cardName").textContent = NAME;
+    $("footerName").textContent = NAME;
+
+    document.querySelectorAll(".lang button").forEach(btn=>{
+      btn.addEventListener("click", ()=> setLang(btn.dataset.lang));
+    });
+
+    function setLang(l){
+      LANG = l;
+      localStorage.setItem("lang", LANG);
+      document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("active", b.dataset.lang===LANG));
+
+      const t = TEXT[LANG];
+      brandName.textContent = NAME;
+      brandSub.textContent  = t.brandSub;
+      statusPill.textContent = t.statusPill;
+
+      navAbout.textContent = t.navAbout;
+      navSkills.textContent = t.navSkills;
+      navProjects.textContent = t.navProjects;
+      navContact.textContent = t.navContact;
+
+      heroTitle.innerHTML = t.heroTitle + `<span style="color:rgba(124,92,255,.95)">${NAME}</span>`;
+      heroRole.textContent = t.heroRole;
+      heroTag.textContent  = t.heroTag;
+
+      btnViewProjects.textContent = t.btnViewProjects;
+      btnContactMe.textContent   = t.btnContactMe;
+
+      cardName.textContent = NAME;
+      cardRole.textContent = t.cardRole;
+      cardSmall.textContent = t.cardSmall;
+
+      s1Top.textContent = t.s1Top; s1Bot.textContent = t.s1Bot;
+      s2Top.textContent = t.s2Top; s2Bot.textContent = t.s2Bot;
+      s3Top.textContent = t.s3Top; s3Bot.textContent = t.s3Bot;
+
+      aboutTitle.textContent = t.aboutTitle;
+      aboutRight.textContent = t.aboutRight;
+      aboutText.textContent  = t.aboutText;
+
+      skillsTitle.textContent = t.skillsTitle;
+      skillsRight.textContent = t.skillsRight;
+
+      projectsTitle.textContent = t.projectsTitle;
+      projectsRight.textContent = t.projectsRight;
+      projectsHint.textContent = t.projectsHint;
+
+      contactTitle.textContent = t.contactTitle;
+      contactRight.textContent = t.contactRight;
+      contactCardTitle.textContent = t.contactCardTitle;
+      contactCardText.textContent  = t.contactCardText;
+      formTitle.textContent = t.formTitle;
+      sendBtn.textContent = t.sendBtn;
+      footerText.textContent = t.footerText;
+
+      loadProjects();
+    }
+
+    // ====== Projects ======
+    const grid = $("projectsGrid");
+    const FALLBACK = [
+      { title:{ma:"مشروع 1",fr:"Projet 1",en:"Project 1"}, desc:{ma:"وصف قصير…",fr:"Courte description…",en:"Short description…"}, tags:["HTML","CSS","JS"], demoUrl:"", repoUrl:"" },
+      { title:{ma:"مشروع 2",fr:"Projet 2",en:"Project 2"}, desc:{ma:"Landing page…",fr:"Landing page…",en:"Landing page…"}, tags:["UI","Responsive"], demoUrl:"", repoUrl:"" }
+    ];
+    function pick(obj){ return (obj && (obj[LANG]||obj.fr||obj.en||obj.ma)) || ""; }
+    function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+
+    async function loadProjects(){
+      const t = TEXT[LANG];
+      grid.innerHTML = `<div class="project"><div class="cover"></div><div class="pbody"><div class="ptitle">${esc(t.loading)}</div><p class="pdesc muted2">...</p></div></div>`;
+      try{
+        const res = await fetch(API_BASE + "/api/projects");
+        if(!res.ok) throw new Error("bad");
+        const data = await res.json();
+        if(!Array.isArray(data) || data.length===0){
+          grid.innerHTML = `<div class="project"><div class="cover"></div><div class="pbody"><div class="ptitle">${esc(t.empty)}</div></div></div>`;
+          return;
+        }
+        renderProjects(data);
+      }catch{
+        renderProjects(FALLBACK, true);
+      }
+    }
+
+    function renderProjects(list, apiError=false){
+      const t = TEXT[LANG];
+      if(apiError){
+        grid.innerHTML = `<div class="project"><div class="cover"></div><div class="pbody"><div class="ptitle">${esc(t.apiErr)}</div><p class="pdesc">${esc(t.empty)}</p></div></div>`;
+        return;
+      }
+      grid.innerHTML = list.map(p=>{
+        const title = esc(pick(p.title)||"Project");
+        const desc  = esc(pick(p.desc)||"");
+        const tags  = Array.isArray(p.tags)?p.tags:[];
+        const demo  = p.demoUrl||"";
+        const repo  = p.repoUrl||"";
+        const cover = p.coverUrl||"";
+        return `
+          <article class="project reveal">
+            <div class="cover">${cover?`<img src="${esc(cover)}" alt="">`:""}</div>
+            <div class="pbody">
+              <div class="ptitle">${title}</div>
+              <p class="pdesc">${desc}</p>
+              <div class="tags">${tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+              <div class="plink">
+                ${demo?`<a href="${esc(demo)}" target="_blank" rel="noreferrer">Demo</a>`:""}
+                ${repo?`<a href="${esc(repo)}" target="_blank" rel="noreferrer">GitHub</a>`:""}
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      // apply reveal observer to new nodes too
+      setupReveal();
+    }
+
+    // ====== Contact form ======
+    const form = $("contactForm");
+    const statusEl = $("formStatus");
+    form.addEventListener("submit", async (e)=>{
+      e.preventDefault();
+      const t = TEXT[LANG];
+      statusEl.textContent = t.sending;
+
+      const payload = {
+        name: cName.value.trim(),
+        email: cEmail.value.trim(),
+        message: cMsg.value.trim()
+      };
+
+      try{
+        const res = await fetch(API_BASE + "/api/contact", {
+          method:"POST",
+          headers:{ "Content-Type":"application/json" },
+          body: JSON.stringify(payload)
+        });
+        const out = await res.json().catch(()=>({}));
+        if(!res.ok) throw new Error(out.error||"fail");
+
+        statusEl.textContent = t.sent;
+        toast("Saved ✅");
+        form.reset();
+      }catch{
+        statusEl.textContent = t.err + " — API not running?";
+        toast("API not running ❌");
+      }
+    });
+
+    // ====== Modal popup for WhatsApp / Instagram ======
+    const overlay = $("overlay");
+    const closeModal = $("closeModal");
+    const openBtn = $("openBtn");
+    const copyBtn = $("copyBtn");
+    const mPrimary = $("mPrimary");
+    const mSecondary = $("mSecondary");
+    const mLabel = $("mLabel");
+    const mText = $("mText");
+    const mIcon = $("mIcon");
+
+    let currentCopyText = "";
+    function openModal(kind){
+      const t = TEXT[LANG];
+
+      overlay.classList.add("show");
+      overlay.setAttribute("aria-hidden","false");
+
+      if(kind === "ig"){
+        mLabel.textContent = "Instagram";
+        mPrimary.textContent = IG_HANDLE;
+        mSecondary.textContent = IG_URL;
+        mText.textContent = t.modalIGText;
+        openBtn.href = IG_URL;
+        currentCopyText = IG_URL;
+
+        mIcon.innerHTML = `
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 4.5A5.5 5.5 0 1 1 6.5 14 5.5 5.5 0 0 1 12 8.5zm0 2A3.5 3.5 0 1 0 15.5 14 3.5 3.5 0 0 0 12 10.5zM18 6.8a1.2 1.2 0 1 1-1.2 1.2A1.2 1.2 0 0 1 18 6.8z"/>
+          </svg>`;
+      } else {
+        mLabel.textContent = "WhatsApp";
+        mPrimary.textContent = WA_PHONE;
+        mSecondary.textContent = WA_URL;
+        mText.textContent = t.modalWAText;
+        openBtn.href = WA_URL;
+        currentCopyText = WA_PHONE;
+
+        mIcon.innerHTML = `
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M20.52 3.48A11.87 11.87 0 0 0 12.02 0C5.39 0 .02 5.37 0 12c0 2.11.55 4.17 1.6 5.99L.02 24l6.18-1.62A11.97 11.97 0 0 0 12.02 24C18.64 24 24 18.63 24 12c0-3.2-1.25-6.21-3.5-8.52ZM12.02 22.02c-1.92 0-3.8-.52-5.45-1.5l-.39-.23-3.67.96.98-3.57-.25-.41A9.96 9.96 0 0 1 2.02 12c.02-5.52 4.5-10 10.02-10 2.67 0 5.17 1.04 7.06 2.94A9.9 9.9 0 0 1 22 12c0 5.52-4.48 10.02-9.98 10.02Z"/>
+          </svg>`;
+      }
+    }
+
+    function hideModal(){
+      overlay.classList.remove("show");
+      overlay.setAttribute("aria-hidden","true");
+    }
+
+    closeModal.addEventListener("click", hideModal);
+    overlay.addEventListener("click", (e)=>{ if(e.target === overlay) hideModal(); });
+    window.addEventListener("keydown", (e)=>{ if(e.key === "Escape") hideModal(); });
+
+    $("fabIG").addEventListener("click", ()=> openModal("ig"));
+    $("fabWA").addEventListener("click", ()=> openModal("wa"));
+    $("openIG").addEventListener("click", ()=> openModal("ig"));
+    $("openWA").addEventListener("click", ()=> openModal("wa"));
+
+    copyBtn.addEventListener("click", async ()=>{
+      try{
+        await navigator.clipboard.writeText(currentCopyText);
+        toast("Copied ✅");
+      }catch{
+        // fallback
+        const ta = document.createElement("textarea");
+        ta.value = currentCopyText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        toast("Copied ✅");
+      }
+    });
+
+    // ====== Toast ======
+    const toastEl = $("toast");
+    let toastTimer = null;
+    function toast(msg){
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(()=> toastEl.classList.remove("show"), 1600);
+    }
+
+    // ====== Reveal on scroll ======
+    let revealObserver = null;
+    function setupReveal(){
+      const nodes = document.querySelectorAll(".reveal");
+      if(revealObserver) revealObserver.disconnect();
+
+      revealObserver = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting){
+            e.target.classList.add("show");
+            revealObserver.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      nodes.forEach(n=> {
+        if(!n.classList.contains("show")) revealObserver.observe(n);
+      });
+    }
+
+    // ====== Stars background ======
+    (function stars(){
+      const canvas = document.getElementById("stars");
+      const ctx = canvas.getContext("2d");
+      let w=0,h=0,dpr=1,stars=[],mx=0,my=0;
+
+      function resize(){
+        dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        w = canvas.clientWidth; h = canvas.clientHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0);
+        const count = Math.floor((w*h)/17000);
+        stars = new Array(count).fill(0).map(()=>({
+          x: Math.random()*w, y: Math.random()*h,
+          r: Math.random()*1.6 + .4, a: Math.random()*0.55 + .15,
+          vx:(Math.random()-.5)*0.10, vy:(Math.random()-.5)*0.10
+        }));
+      }
+
+      function draw(){
+        ctx.clearRect(0,0,w,h);
+        const g = ctx.createRadialGradient(w/2,h/2,0, w/2,h/2, Math.max(w,h)/1.2);
+        g.addColorStop(0, "rgba(255,255,255,0.03)");
+        g.addColorStop(1, "rgba(0,0,0,0.25)");
+        ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+        for(const s of stars){
+          s.x += s.vx + (mx - w/2) * 0.0000015;
+          s.y += s.vy + (my - h/2) * 0.0000015;
+          if(s.x< -10) s.x = w+10; if(s.x> w+10) s.x = -10;
+          if(s.y< -10) s.y = h+10; if(s.y> h+10) s.y = -10;
+          ctx.beginPath();
+          ctx.fillStyle = `rgba(234,240,255,${s.a})`;
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+          ctx.fill();
+        }
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", resize);
+      window.addEventListener("mousemove", (e)=>{ mx=e.clientX; my=e.clientY; });
+      resize(); draw();
+    })();
+
+    // Init
+    document.getElementById("year").textContent = new Date().getFullYear();
+    setLang(LANG);
+    setupReveal();
+  </script>
+</body>
+</html>
